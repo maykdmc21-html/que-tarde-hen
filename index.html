@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Alguém Especial</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            /* Fundo escuro com padrão de texto "Boca bonitinha" MAIOR */
+            background-color: #0f0c29;
+            background-image: linear-gradient(rgba(15, 12, 41, 0.7), rgba(15, 12, 41, 0.7)), 
+                              url("data:image/svg+xml,%3Csvg width='400' height='400' viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='50' y='200' font-family='Arial' font-size='30' fill='white' fill-opacity='0.15' transform='rotate(-30 200 200)'%3EBoca bonitinha%3C/text%3E%3C/svg%3E");
+            background-size: 400px 400px;
+            background-attachment: fixed;
+            color: white;
+            font-family: 'Georgia', serif;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        #btn-play {
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            background: #ff4d6d;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            box-shadow: 0 0 20px rgba(255, 77, 109, 0.5);
+            z-index: 100;
+            transition: 0.3s;
+        }
+
+        #btn-play:hover { 
+            transform: scale(1.1); 
+            background: #ff758f; 
+        }
+
+        #btn-play:disabled {
+            background: #888;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        #conteudo {
+            display: none;
+            z-index: 10;
+            animation: fadeIn 3s;
+            padding: 20px;
+        }
+
+        @keyframes fadeIn { 
+            from { opacity: 0; } 
+            to { opacity: 1; } 
+        }
+
+        h1 { 
+            font-size: 3.5rem; 
+            margin-bottom: 20px; 
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.5); 
+        }
+        
+        p { 
+            font-size: 1.8rem; 
+            line-height: 1.6; 
+        }
+
+        .elemento {
+            position: fixed;
+            bottom: -50px;
+            font-size: 25px;
+            animation: subir linear infinite;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        @keyframes subir {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Container do player escondido */
+        #player-wrapper {
+            position: absolute;
+            top: -9999px;
+            left: -9999px;
+            visibility: hidden;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="btn-play">Clique para ouvir</button>
+
+    <div id="conteudo">
+        <h1>Para você...</h1>
+        <p>"Existem sentimentos que o tempo não apaga e palavras que nem sempre conseguem expressar o que a gente sente. Você é aquele pensamento constante, aquela intensidade que faz tudo ao redor ganhar um sentido diferente..<br>
+        .</p>
+    </div>
+
+    <div id="player-wrapper">
+        <div id="player"></div>
+    </div>
+
+    <script>
+        var player;
+        var isPlayerReady = false;
+        const btn = document.getElementById('btn-play');
+        const conteudo = document.getElementById('conteudo');
+
+        // Carrega a API do YouTube
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '0',
+                width: '0',
+                videoId: '5OIzNLoGtMI',
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 0,
+                    'disablekb': 1,
+                    'modestbranding': 1,
+                    'rel': 0,
+                    'start': 53,
+                    'end': 83
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            isPlayerReady = true;
+            console.log("Música pronta!");
+        }
+
+        function onPlayerStateChange(event) {
+            // Se a música terminar (chegar em 1:23), para o player
+            if (event.data === YT.PlayerState.ENDED) {
+                player.stopVideo();
+            }
+        }
+
+        btn.addEventListener('click', function() {
+            if (!isPlayerReady) {
+                alert("Aguarde um segundo, a música está carregando...");
+                return;
+            }
+
+            // Esconde o botão e mostra o conteúdo
+            btn.style.display = 'none';
+            conteudo.style.display = 'block';
+
+            // Inicia a música no tempo exato
+            player.seekTo(53);
+            player.playVideo();
+
+            // Inicia os efeitos visuais
+            iniciarEfeitos();
+        });
+
+        function iniciarEfeitos() {
+            const simbolos = ['⭐', '❤️', '✨', '💖'];
+            setInterval(() => {
+                const el = document.createElement('div');
+                el.className = 'elemento';
+                el.innerHTML = simbolos[Math.floor(Math.random() * simbolos.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                document.body.appendChild(el);
+                
+                // Remove o elemento após a animação para não pesar a página
+                setTimeout(() => el.remove(), 5000);
+            }, 300);
+        }
+    </script>
+</body>
+</html>
